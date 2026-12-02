@@ -500,6 +500,7 @@
 
         <div class="tab-bar">
           <button class="tab-btn active" id="tab-btn-generator" onclick="switchTab('generator')">Assigner</button>
+          <button class="tab-btn" id="tab-btn-overrule" onclick="switchTab('overrule')">Manual Overrules</button>
           <button class="tab-btn" id="tab-btn-snapshot" onclick="switchTab('snapshot')">Occurrences Snapshot</button>
         </div>
 
@@ -551,8 +552,19 @@
             </button>
           </div>
 
-          <!-- Manual Overrides Section -->
-          <div class="form-group" style="margin-bottom: 16px; border-top: 1px dashed var(--border); padding-top: 12px;">
+          <!-- Add Facilitator Section -->
+          <div class="form-group" style="margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 12px;">
+            <label for="new-facilitator-name">Add New Facilitator</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="new-facilitator-name" placeholder="Enter name..." style="padding: 8px 10px;">
+              <button class="btn btn-secondary" style="padding: 8px 14px; border-color: var(--brand); color: var(--brand);" onclick="addNewFacilitator()">➕ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANUAL OVERRULES TAB -->
+        <div id="tab-content-overrule" class="hidden">
+          <div class="form-group" style="margin-bottom: 16px;">
             <label>🌟 Manual Role Overrules (Optional)</label>
             <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">
               Force a specific person into a role this week. The priority queue algorithm will auto-allocate all other roles from the remaining available pool.
@@ -594,15 +606,6 @@
                   <option value="">-- Run Fair Algorithm --</option>
                 </select>
               </div>
-            </div>
-          </div>
-
-          <!-- Add Facilitator Section -->
-          <div class="form-group" style="margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 12px;">
-            <label for="new-facilitator-name">Add New Facilitator</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="text" id="new-facilitator-name" placeholder="Enter name..." style="padding: 8px 10px;">
-              <button class="btn btn-secondary" style="padding: 8px 14px; border-color: var(--brand); color: var(--brand);" onclick="addNewFacilitator()">➕ Add</button>
             </div>
           </div>
         </div>
@@ -1087,20 +1090,31 @@
 
     function switchTab(tabId) {
       const genBtn = document.getElementById('tab-btn-generator');
+      const overBtn = document.getElementById('tab-btn-overrule');
       const snapBtn = document.getElementById('tab-btn-snapshot');
+      
       const genContent = document.getElementById('tab-content-generator');
+      const overContent = document.getElementById('tab-content-overrule');
       const snapContent = document.getElementById('tab-content-snapshot');
+
+      // Reset active states
+      genBtn.classList.remove('active');
+      overBtn.classList.remove('active');
+      snapBtn.classList.remove('active');
+      
+      genContent.classList.add('hidden');
+      overContent.classList.add('hidden');
+      snapContent.classList.add('hidden');
 
       if (tabId === 'generator') {
         genBtn.classList.add('active');
-        snapBtn.classList.remove('active');
         genContent.classList.remove('hidden');
-        snapContent.classList.add('hidden');
-      } else {
+      } else if (tabId === 'overrule') {
+        overBtn.classList.add('active');
+        overContent.classList.remove('hidden');
+      } else if (tabId === 'snapshot') {
         snapBtn.classList.add('active');
-        genBtn.classList.remove('active');
         snapContent.classList.remove('hidden');
-        genContent.classList.add('hidden');
       }
     }
 
