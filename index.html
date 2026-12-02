@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Role Generator Tool</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-focus: #4f46e5;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --brand-ink: #ffffff;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-bg: #f0fdf4;
+      --accent-ink: #166534;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --warning-ink: #b45309;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.025);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .badge-container {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-data {
+      background-color: #eff6ff;
+      color: var(--brand);
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge-storage {
+      background-color: var(--accent-bg);
+      color: var(--accent-ink);
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1.1fr 1.9fr;
+      }
+    }
+
+    /* Card Panels */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    /* Lists and Tables */
+    .list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .facilitator-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .facilitator-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .facilitator-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Result Container */
+    .generation-result-box {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .groups-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .group-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .assignment-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .assignment-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .role-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .assigned-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .assigned-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Table styles */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    .badge-number {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .badge-number-low {
+      background-color: #ecfdf5;
+      color: #059669;
+    }
+
+    .badge-number-mid {
+      background-color: #fffbeb;
+      color: #d97706;
+    }
+
+    .badge-number-high {
+      background-color: #fef2f2;
+      color: #dc2626;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 4px;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      color: var(--brand);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-color: var(--brand);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .help-box {
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #166534;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Role Generator Tool</h1>
+        <div class="subtitle">Fairly assign roles for 3 Groups based on cumulative snapshot counts. Double-bookings are dynamically prevented.</div>
+      </div>
+      <div class="badge-container">
+        <span class="badge-data">Excel Snapshot Synced</span>
+        <span class="badge-storage" id="storage-status">Offline Auto-Update Mode</span>
+      </div>
+    </header>
+
+    <!-- App Instructions / Help Alert -->
+    <div class="help-box">
+      <strong>💡 Standalone Auto-Update Feature Active:</strong> Any generated assignment can be <strong>committed</strong>. Doing so increments the selected facilitators' counters and updates the occurrences database. Since this uses local storage persistence, the app will continue to save your weekly progress even if used standalone outside this chat!
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Left Input Panel / Queue Setup -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Generator Controls</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 11px;" onclick="zeroAllCounters()">🧹 Zero Counters</button>
+            <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 11px;" onclick="resetLocalStorage()">🔄 Start Fresh</button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tab-btn-generator" onclick="switchTab('generator')">Assigner</button>
+          <button class="tab-btn" id="tab-btn-snapshot" onclick="switchTab('snapshot')">Occurrences Snapshot</button>
+        </div>
+
+        <!-- GENERATOR FORM -->
+        <div id="tab-content-generator">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="week-select">Target Week / Date</label>
+            <select id="week-select">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label>Tracked Groups & Roles Configuration</label>
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">
+              The tool assigns facilitators for the following roles across 3 groups:
+            </div>
+            <ul style="font-size: 12px; padding-left: 20px; color: var(--ink); display: flex; flex-direction: column; gap: 4px;">
+              <li><strong>Group 1:</strong> Main Group Lead & Second</li>
+              <li><strong>Group 2:</strong> Group Lead & Second</li>
+              <li><strong>Group 3:</strong> Group Lead & Second</li>
+            </ul>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label>Exclude Facilitators (Leave / Absences)</label>
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">
+              Deselect anyone currently away, or customize their permitted roles (e.g. uncheck "Main Lead" if they only want to be Second).
+            </div>
+            <div id="facilitator-exclusion-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background-color: #fafbfc;">
+              <!-- Filled dynamically -->
+            </div>
+          </div>
+
+          <!-- Add Facilitator Section -->
+          <div class="form-group" style="margin-bottom: 16px; border-top: 1px dashed var(--border); padding-top: 12px;">
+            <label for="new-facilitator-name">Add New Facilitator</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="new-facilitator-name" placeholder="Enter name..." style="padding: 8px 10px;">
+              <button class="btn btn-secondary" style="padding: 8px 14px; border-color: var(--brand); color: var(--brand);" onclick="addNewFacilitator()">➕ Add</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-primary" style="flex: 1.1; font-size: 13px; padding: 10px 8px;" onclick="generateRoles(false)">
+                ⚡ Generate & Commit
+              </button>
+              <button class="btn btn-secondary" style="flex: 0.9; font-size: 13px; padding: 10px 8px; border-color: var(--brand); color: var(--brand);" onclick="generateRoles(true)">
+                🧪 Run Test Only
+              </button>
+            </div>
+            <button class="btn btn-secondary" onclick="resetCurrentDraft()">
+              Clear Draft
+            </button>
+          </div>
+        </div>
+
+        <!-- SNAPSHOT VIEWER / EDIT -->
+        <div id="tab-content-snapshot" class="hidden">
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">
+            Adjust occurrences directly below to test scenario simulations. These counters will also increment automatically once assignments are committed.
+          </div>
+          <div class="table-wrapper" style="max-height: 450px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Facilitator</th>
+                  <th>Main Group Lead</th>
+                  <th>Group Lead</th>
+                  <th>Second</th>
+                </tr>
+              </thead>
+              <tbody id="snapshot-table-body">
+                <!-- Filled dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Results & Dynamic Standings -->
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Live Generation Output -->
+        <div class="card" id="results-card">
+          <div class="card-title">
+            <span>2. Generated Weekly Allocations</span>
+          </div>
+
+          <div id="empty-state-results">
+            <div style="text-align: center; padding: 40px 20px; color: var(--muted);">
+              <div style="font-size: 48px; margin-bottom: 12px;">🗓️</div>
+              <p style="font-weight: 600; color: var(--ink); margin-bottom: 4px;">Ready for Fair Generation</p>
+              <p style="font-size: 13px; max-width: 420px; margin: 0 auto;">Select target options on the left, then click <strong>Generate Roles</strong>. Our tie-breaker ensures those with fewer completed roles are prioritized.</p>
+            </div>
+          </div>
+
+          <div id="filled-state-results" class="hidden">
+            <div class="generation-result-box">
+              <div class="result-title">
+                <span>🎯 Proposed Rosters for Week:</span>
+                <strong id="result-week-label" style="color: var(--ink);"></strong>
+              </div>
+
+              <div class="groups-container" id="assigned-groups-output">
+                <!-- Filled with Group Cards -->
+              </div>
+
+              <!-- Action to Commit Assignments -->
+              <div id="commit-section-wrapper" style="border-top: 1px solid #bfdbfe; padding-top: 14px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div style="font-size: 12px; color: var(--muted); max-width: 320px;">
+                  Committed assignments will add to their historical completed counts, updating the occurrences queue for the next target week.
+                </div>
+                <button class="btn btn-success" onclick="commitAssignments()">
+                  💾 Commit & Save Progress
+                </button>
+              </div>
+            </div>
+
+            <!-- Decision explanation and fairness math -->
+            <div style="margin-top: 8px;">
+              <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                <span>ℹ️</span> Selection Decision Log (Priority Queue Analysis)
+              </h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Group & Role</th>
+                      <th>Assigned Name</th>
+                      <th>Prior Count</th>
+                      <th>Algorithm Basis / Tie-Breaker Applied</th>
+                    </tr>
+                  </thead>
+                  <tbody id="decision-table-body">
+                    <!-- Filled dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Queue Standing (Interactive Rankings) -->
+        <div class="card">
+          <div class="card-title">
+            <span>Queue Standings & Priorities</span>
+          </div>
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">
+            This live tracking dashboard visualizes priorities for upcoming allocations. Lower done counts indicate higher priority.
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+            <!-- Column 1: Main Group Lead Queue -->
+            <div>
+              <div style="font-weight: 700; font-size: 13px; border-bottom: 2px solid var(--border); padding-bottom: 6px; margin-bottom: 8px; color: var(--ink);">
+                Main Group Lead Priority
+              </div>
+              <div class="list-container" id="queue-main-lead">
+                <!-- filled dynamically -->
+              </div>
+            </div>
+
+            <!-- Column 2: Group Lead Queue -->
+            <div>
+              <div style="font-weight: 700; font-size: 13px; border-bottom: 2px solid var(--border); padding-bottom: 6px; margin-bottom: 8px; color: var(--ink);">
+                Group Lead Priority
+              </div>
+              <div class="list-container" id="queue-group-lead">
+                <!-- filled dynamically -->
+              </div>
+            </div>
+
+            <!-- Column 3: Second Queue -->
+            <div>
+              <div style="font-weight: 700; font-size: 13px; border-bottom: 2px solid var(--border); padding-bottom: 6px; margin-bottom: 8px; color: var(--ink);">
+                Second Priority
+              </div>
+              <div class="list-container" id="queue-second">
+                <!-- filled dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- historical log card -->
+        <div class="card">
+          <div class="card-title">
+            <span>Completed Weeks Audit History</span>
+          </div>
+          <div id="empty-history" style="text-align: center; color: var(--muted); padding: 20px; font-size: 13px;">
+            No historical weeks committed yet. Commit a week above to start saving progress.
+          </div>
+          <div class="table-wrapper hidden" id="history-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Week Date</th>
+                  <th>G1 Main Lead</th>
+                  <th>G1 Second</th>
+                  <th>G2 Lead</th>
+                  <th>G2 Second</th>
+                  <th>G3 Lead</th>
+                  <th>G3 Second</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Filled dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Data payload embedded from python runs -->
+  <script id="app-data" type="application/json">{"snapshot": [{"Name": "Alasdair", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Alasdair", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Alasdair", "Role": "Second", "Occurrences": 0}, {"Name": "Dan", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Dan", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Dan", "Role": "Second", "Occurrences": 0}, {"Name": "Dave", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Dave", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Dave", "Role": "Second", "Occurrences": 0}, {"Name": "Gareth", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Gareth", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Gareth", "Role": "Second", "Occurrences": 0}, {"Name": "Jak", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Jak", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Jak", "Role": "Second", "Occurrences": 0}, {"Name": "Kelan", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Kelan", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Kelan", "Role": "Second", "Occurrences": 0}, {"Name": "Kieran", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Kieran", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Kieran", "Role": "Second", "Occurrences": 0}, {"Name": "Luke G", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Luke G", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Luke G", "Role": "Second", "Occurrences": 0}, {"Name": "Luke M", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Luke M", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Luke M", "Role": "Second", "Occurrences": 0}, {"Name": "Matt", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Matt", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Matt", "Role": "Second", "Occurrences": 0}, {"Name": "Mo", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Mo", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Mo", "Role": "Second", "Occurrences": 0}, {"Name": "Peter", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Peter", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Peter", "Role": "Second", "Occurrences": 0}, {"Name": "Rob", "Role": "Main Group Lead", "Occurrences": 0}, {"Name": "Rob", "Role": "Group Lead", "Occurrences": 0}, {"Name": "Rob", "Role": "Second", "Occurrences": 0}], "available_dates": ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08"], "available_names": ["Alasdair", "Dan", "Dave", "Gareth", "Jak", "Kelan", "Kieran", "Luke G", "Luke M", "Matt", "Mo", "Peter", "Rob"]}</script>
+
+  <script>
+    // Global App State
+    let originalSnapshot = [];
+    let snapshotData = {}; // keyed by name -> { 'Main Group Lead': X, 'Group Lead': Y, 'Second': Z }
+    let dates = [];
+    let facilitators = [];
+    let currentDraftAssignments = null;
+    let assignmentHistory = [];
+
+    // Initialize the App
+    document.addEventListener('DOMContentLoaded', () => {
+      let raw = null;
+      try {
+        raw = JSON.parse(document.getElementById('app-data').textContent);
+      } catch (e) {
+        console.error("Failed to parse embedded data", e);
+      }
+
+      // Fallback robust default if data failed or is empty
+      if (!raw || !raw.snapshot || raw.snapshot.length === 0) {
+        raw = {
+          snapshot: [
+            {Name: "Alasdair", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Alasdair", Role: "Group Lead", Occurrences: 0},
+            {Name: "Alasdair", Role: "Second", Occurrences: 0},
+            {Name: "Dan", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Dan", Role: "Group Lead", Occurrences: 0},
+            {Name: "Dan", Role: "Second", Occurrences: 0},
+            {Name: "Dave", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Dave", Role: "Group Lead", Occurrences: 0},
+            {Name: "Dave", Role: "Second", Occurrences: 0},
+            {Name: "Gareth", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Gareth", Role: "Group Lead", Occurrences: 0},
+            {Name: "Gareth", Role: "Second", Occurrences: 0},
+            {Name: "Jak", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Jak", Role: "Group Lead", Occurrences: 0},
+            {Name: "Jak", Role: "Second", Occurrences: 0},
+            {Name: "Kelan", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Kelan", Role: "Group Lead", Occurrences: 0},
+            {Name: "Kelan", Role: "Second", Occurrences: 0},
+            {Name: "Kieran", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Kieran", Role: "Group Lead", Occurrences: 0},
+            {Name: "Kieran", Role: "Second", Occurrences: 0},
+            {Name: "Luke G", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Luke G", Role: "Group Lead", Occurrences: 0},
+            {Name: "Luke G", Role: "Second", Occurrences: 0},
+            {Name: "Luke M", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Luke M", Role: "Group Lead", Occurrences: 0},
+            {Name: "Luke M", Role: "Second", Occurrences: 0},
+            {Name: "Matt", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Matt", Role: "Group Lead", Occurrences: 0},
+            {Name: "Matt", Role: "Second", Occurrences: 0},
+            {Name: "Mo", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Mo", Role: "Group Lead", Occurrences: 0},
+            {Name: "Mo", Role: "Second", Occurrences: 0},
+            {Name: "Peter", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Peter", Role: "Group Lead", Occurrences: 0},
+            {Name: "Peter", Role: "Second", Occurrences: 0},
+            {Name: "Rob", Role: "Main Group Lead", Occurrences: 0},
+            {Name: "Rob", Role: "Group Lead", Occurrences: 0},
+            {Name: "Rob", Role: "Second", Occurrences: 0}
+          ],
+          available_dates: ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08"],
+          available_names: ["Alasdair", "Dan", "Dave", "Gareth", "Jak", "Kelan", "Kieran", "Luke G", "Luke M", "Matt", "Mo", "Peter", "Rob"]
+        };
+      }
+
+      originalSnapshot = JSON.parse(JSON.stringify(raw.snapshot));
+      
+      // Generate all Mondays of 2027 programmatically
+      dates = [];
+      let d = new Date(2027, 0, 4); // First Monday of 2027 is Jan 4
+      while (d.getFullYear() === 2027) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        dates.push(`${yyyy}-${mm}-${dd}`);
+        d.setDate(d.getDate() + 7);
+      }
+      
+      facilitators = raw.available_names && raw.available_names.length > 0 ? raw.available_names : ["Alasdair", "Dan", "Kieran", "Kelan", "Matt", "Luke M"];
+
+      loadState();
+      populateWeekSelector();
+      populateExclusionList();
+      renderSnapshotTable();
+      renderStandings();
+      renderHistoryTable();
+    });
+
+    // Save current status to LocalStorage
+    function saveState() {
+      try {
+        localStorage.setItem('role_generator_snapshot', JSON.stringify(snapshotData));
+        localStorage.setItem('role_generator_history', JSON.stringify(assignmentHistory));
+        document.getElementById('storage-status').textContent = "Offline Auto-Update Active (Saved)";
+      } catch (e) {
+        console.warn("Storage not available");
+      }
+    }
+
+    // Load from LocalStorage
+    function loadState() {
+      let localSnap = null;
+      let localHist = null;
+      try {
+        localSnap = localStorage.getItem('role_generator_snapshot');
+        localHist = localStorage.getItem('role_generator_history');
+      } catch (e) {}
+
+      if (localSnap) {
+        snapshotData = JSON.parse(localSnap);
+      } else {
+        // Build map from Excel
+        facilitators.forEach(f => {
+          snapshotData[f] = {
+            'Main Group Lead': 0,
+            'Group Lead': 0,
+            'Second': 0
+          };
+        });
+        originalSnapshot.forEach(item => {
+          if (snapshotData[item.Name]) {
+            snapshotData[item.Name][item.Role] = item.Occurrences;
+          }
+        });
+      }
+
+      if (localHist) {
+        assignmentHistory = JSON.parse(localHist);
+      } else {
+        assignmentHistory = [];
+      }
+    }
+
+    // Zero out all occurrence counters
+    function zeroAllCounters() {
+      if (confirm("Are you sure you want to reset all facilitator occurrence counters back to 0? This preserves your current facilitator list and completed week history but resets allocation priorities.")) {
+        facilitators.forEach(name => {
+          snapshotData[name] = {
+            'Main Group Lead': 0,
+            'Group Lead': 0,
+            'Second': 0
+          };
+        });
+        saveState();
+        renderSnapshotTable();
+        renderStandings();
+        resetCurrentDraft();
+        alert("Success! All counters have been reset to 0.");
+      }
+    }
+
+    // Clear and start fresh
+    function resetLocalStorage() {
+      if (confirm("Are you sure you want to reset everything back to the original Excel spreadsheet counters and clear history?")) {
+        try {
+          localStorage.removeItem('role_generator_snapshot');
+          localStorage.removeItem('role_generator_history');
+        } catch (e) {}
+        loadState();
+        renderSnapshotTable();
+        renderStandings();
+        renderHistoryTable();
+        resetCurrentDraft();
+      }
+    }
+
+    function populateWeekSelector() {
+      const select = document.getElementById('week-select');
+      select.innerHTML = '';
+      dates.forEach(date => {
+        const option = document.createElement('option');
+        option.value = date;
+        option.textContent = date;
+        select.appendChild(option);
+      });
+    }
+
+    function populateExclusionList() {
+      const list = document.getElementById('facilitator-exclusion-list');
+      list.innerHTML = '';
+      facilitators.sort().forEach(name => {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.flexDirection = 'column';
+        row.style.gap = '4px';
+        row.style.padding = '8px';
+        row.style.borderBottom = '1px solid #e2e8f0';
+        row.style.backgroundColor = '#ffffff';
+        row.style.borderRadius = '6px';
+
+        const mainLine = document.createElement('div');
+        mainLine.style.display = 'flex';
+        mainLine.style.justifyContent = 'space-between';
+        mainLine.style.alignItems = 'center';
+
+        const nameLabelWrapper = document.createElement('div');
+        nameLabelWrapper.style.display = 'flex';
+        nameLabelWrapper.style.alignItems = 'center';
+        nameLabelWrapper.style.gap = '8px';
+
+        const nameLabel = document.createElement('span');
+        nameLabel.style.fontWeight = '700';
+        nameLabel.style.fontSize = '13px';
+        nameLabel.textContent = name;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.innerHTML = '🗑️';
+        deleteBtn.title = 'Remove facilitator';
+        deleteBtn.style.background = 'none';
+        deleteBtn.style.border = 'none';
+        deleteBtn.style.cursor = 'pointer';
+        deleteBtn.style.fontSize = '12px';
+        deleteBtn.style.padding = '2px';
+        deleteBtn.addEventListener('click', () => removeFacilitator(name));
+
+        nameLabelWrapper.appendChild(nameLabel);
+        nameLabelWrapper.appendChild(deleteBtn);
+
+        const activeCheckboxLabel = document.createElement('label');
+        activeCheckboxLabel.style.display = 'flex';
+        activeCheckboxLabel.style.alignItems = 'center';
+        activeCheckboxLabel.style.gap = '4px';
+        activeCheckboxLabel.style.fontSize = '11px';
+        activeCheckboxLabel.style.color = 'var(--muted)';
+        activeCheckboxLabel.style.cursor = 'pointer';
+
+        const activeCheckbox = document.createElement('input');
+        activeCheckbox.type = 'checkbox';
+        activeCheckbox.checked = true;
+        activeCheckbox.className = 'facilitator-active-checkbox';
+        activeCheckbox.dataset.name = name;
+
+        activeCheckboxLabel.appendChild(activeCheckbox);
+        activeCheckboxLabel.appendChild(document.createTextNode('Available'));
+
+        mainLine.appendChild(nameLabelWrapper);
+        mainLine.appendChild(activeCheckboxLabel);
+
+        // Subline with 3 checkboxes for individual roles
+        const roleLine = document.createElement('div');
+        roleLine.className = `role-permission-row-${name}`;
+        roleLine.style.display = 'flex';
+        roleLine.style.gap = '8px';
+        roleLine.style.fontSize = '11px';
+        roleLine.style.color = 'var(--muted)';
+        roleLine.style.marginTop = '4px';
+
+        const roles = ['Main Group Lead', 'Group Lead', 'Second'];
+        roles.forEach(role => {
+          const lbl = document.createElement('label');
+          lbl.style.display = 'flex';
+          lbl.style.alignItems = 'center';
+          lbl.style.gap = '3px';
+          lbl.style.cursor = 'pointer';
+
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = true;
+          chk.className = `role-allow-checkbox-${name}`;
+          chk.dataset.role = role;
+
+          lbl.appendChild(chk);
+          lbl.appendChild(document.createTextNode(role.replace(' Group Lead', ' Lead')));
+          roleLine.appendChild(lbl);
+
+          // Disable individual roles if main "Available" is unchecked
+          activeCheckbox.addEventListener('change', () => {
+            chk.disabled = !activeCheckbox.checked;
+            if (!activeCheckbox.checked) {
+              row.style.opacity = '0.4';
+            } else {
+              row.style.opacity = '1';
+            }
+          });
+        });
+
+        // Trigger change once to apply initial style if needed
+        activeCheckbox.addEventListener('change', () => renderStandings());
+
+        row.appendChild(mainLine);
+        row.appendChild(roleLine);
+        list.appendChild(row);
+      });
+    }
+
+    function switchTab(tabId) {
+      const genBtn = document.getElementById('tab-btn-generator');
+      const snapBtn = document.getElementById('tab-btn-snapshot');
+      const genContent = document.getElementById('tab-content-generator');
+      const snapContent = document.getElementById('tab-content-snapshot');
+
+      if (tabId === 'generator') {
+        genBtn.classList.add('active');
+        snapBtn.classList.remove('active');
+        genContent.classList.remove('hidden');
+        snapContent.classList.add('hidden');
+      } else {
+        snapBtn.classList.add('active');
+        genBtn.classList.remove('active');
+        snapContent.classList.remove('hidden');
+        genContent.classList.add('hidden');
+      }
+    }
+
+    function renderSnapshotTable() {
+      const tbody = document.getElementById('snapshot-table-body');
+      tbody.innerHTML = '';
+
+      facilitators.forEach(name => {
+        const row = document.createElement('tr');
+
+        const nameCell = document.createElement('td');
+        nameCell.textContent = name;
+        nameCell.style.fontWeight = '600';
+
+        row.appendChild(nameCell);
+
+        ['Main Group Lead', 'Group Lead', 'Second'].forEach(role => {
+          const cell = document.createElement('td');
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '0';
+          input.value = snapshotData[name][role];
+          input.style.width = '80px';
+          input.style.padding = '4px 8px';
+          input.addEventListener('change', (e) => {
+            snapshotData[name][role] = parseInt(e.target.value) || 0;
+            saveState();
+            renderStandings();
+          });
+          cell.appendChild(input);
+          row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+      });
+    }
+
+    function getPriorityClass(count) {
+      if (count === 0 || count <= 1) return 'badge-number-low';
+      if (count <= 3) return 'badge-number-mid';
+      return 'badge-number-high';
+    }
+
+    function renderStandings() {
+      const roles = ['Main Group Lead', 'Group Lead', 'Second'];
+      const containers = {
+        'Main Group Lead': document.getElementById('queue-main-lead'),
+        'Group Lead': document.getElementById('queue-group-lead'),
+        'Second': document.getElementById('queue-second')
+      };
+
+      // Get active status
+      const activeFacilitators = {};
+      document.querySelectorAll('.facilitator-active-checkbox').forEach(cb => {
+        activeFacilitators[cb.dataset.name] = cb.checked;
+      });
+
+      roles.forEach(role => {
+        const container = containers[role];
+        container.innerHTML = '';
+
+        // Sort facilitators by role score ascending
+        const sorted = [...facilitators].map(name => ({
+          name,
+          count: snapshotData[name][role],
+          active: activeFacilitators[name] !== false
+        })).sort((a, b) => {
+          return a.count - b.count;
+        });
+
+        sorted.forEach(item => {
+          const el = document.createElement('div');
+          el.className = 'facilitator-item';
+          if (!item.active) {
+            el.style.opacity = '0.35';
+            el.style.backgroundColor = '#f1f5f9';
+            el.style.textDecoration = 'line-through';
+          }
+
+          const info = document.createElement('div');
+          info.className = 'facilitator-info';
+          
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'facilitator-name';
+          nameSpan.textContent = item.name;
+
+          info.appendChild(nameSpan);
+
+          const badge = document.createElement('span');
+          badge.className = `badge-number ${getPriorityClass(item.count)}`;
+          badge.textContent = `${item.count} Done`;
+
+          el.appendChild(info);
+          el.appendChild(badge);
+          container.appendChild(el);
+        });
+      });
+    }
+
+    // Add Facilitator Section
+    function addNewFacilitator() {
+      const input = document.getElementById('new-facilitator-name');
+      const name = input.value.trim();
+      if (!name) {
+        alert("Please enter a valid facilitator name!");
+        return;
+      }
+      if (facilitators.includes(name)) {
+        alert("This facilitator name already exists!");
+        return;
+      }
+
+      // Add to facilitators list
+      facilitators.push(name);
+
+      // Initialize occurrences snap data
+      snapshotData[name] = {
+        'Main Group Lead': 0,
+        'Group Lead': 0,
+        'Second': 0
+      };
+
+      // Save and refresh views
+      saveState();
+      populateExclusionList();
+      renderSnapshotTable();
+      renderStandings();
+
+      input.value = '';
+      alert(`Success! ${name} has been added to the facilitator pool with 0 occurrences.`);
+    }
+
+    // Remove Facilitator
+    function removeFacilitator(name) {
+      if (confirm(`Are you sure you want to permanently remove ${name} from the facilitator pool?`)) {
+        // Remove from list
+        facilitators = facilitators.filter(f => f !== name);
+        // Remove from snapshot data
+        delete snapshotData[name];
+        // Save state
+        saveState();
+        // Refresh views
+        populateExclusionList();
+        renderSnapshotTable();
+        renderStandings();
+        resetCurrentDraft();
+        alert(`${name} has been successfully removed.`);
+      }
+    }
+
+    // Role Generator Engine incorporating 3 groups and their standard roles
+    function generateRoles(isTest = false) {
+      const selectedWeek = document.getElementById('week-select').value;
+
+      // Extract active facilitators
+      const activeFacilitators = [];
+      document.querySelectorAll('.facilitator-active-checkbox').forEach(cb => {
+        if (cb.checked) {
+          activeFacilitators.push(cb.dataset.name);
+        }
+      });
+
+      if (activeFacilitators.length < 6) {
+        alert("You need at least 6 active facilitators to fill the 6 roles across 3 groups! Please select/check more names in the leave section.");
+        return;
+      }
+
+      // We have 3 groups with specific roles:
+      // Group 1: Main Group Lead, Second
+      // Group 2: Group Lead, Second
+      // Group 3: Group Lead, Second
+      const allocationRoles = [
+        { key: 'g1_lead', name: 'Group 1 - Main Group Lead', roleType: 'Main Group Lead' },
+        { key: 'g1_second', name: 'Group 1 - Second', roleType: 'Second' },
+        { key: 'g2_lead', name: 'Group 2 - Group Lead', roleType: 'Group Lead' },
+        { key: 'g2_second', name: 'Group 2 - Second', roleType: 'Second' },
+        { key: 'g3_lead', name: 'Group 3 - Group Lead', roleType: 'Group Lead' },
+        { key: 'g3_second', name: 'Group 3 - Second', roleType: 'Second' }
+      ];
+
+      const assigned = {};
+      const pool = [...activeFacilitators];
+
+      allocationRoles.forEach(item => {
+        // Filter pool members who allow this specific roleType this week
+        const eligiblePool = pool.filter(name => {
+          const chk = document.querySelector(`.role-allow-checkbox-${name}[data-role="${item.roleType}"]`);
+          return chk ? chk.checked : true;
+        });
+
+        if (eligiblePool.length === 0) {
+          alert(`No eligible facilitators left who are allowed to be assigned the role: ${item.name}! Please check that you have enough available names that allow this role.`);
+          throw new Error("Pool empty for role");
+        }
+
+        // Sort remaining eligible pool members who have the lowest occurrence count for this roleType
+        const candidates = eligiblePool.map(name => ({
+          name,
+          count: snapshotData[name][item.roleType]
+        })).sort((a, b) => a.count - b.count);
+
+        // Filter those who are tied at the minimum count
+        const minCount = candidates[0].count;
+        const ties = candidates.filter(c => c.count === minCount);
+
+        // Pick one at random from ties
+        const chosen = ties[Math.floor(Math.random() * ties.length)];
+
+        assigned[item.key] = {
+          name: chosen.name,
+          roleName: item.name,
+          roleType: item.roleType,
+          count: chosen.count,
+          rule: ties.length > 1 
+            ? `Tied with ${ties.length} others at count ${minCount} (Random Tie-breaker)` 
+            : `Single lowest score (${minCount})`
+        };
+
+        // Remove the selected candidate from the pool so they cannot be double-booked
+        const index = pool.indexOf(chosen.name);
+        if (index > -1) {
+          pool.splice(index, 1);
+        }
+      });
+
+      currentDraftAssignments = assigned;
+
+      // Render Outputs
+      document.getElementById('empty-state-results').classList.add('hidden');
+      document.getElementById('filled-state-results').classList.remove('hidden');
+      document.getElementById('result-week-label').innerHTML = isTest 
+        ? `${selectedWeek} <span style="background-color: var(--warning-bg); color: var(--warning-ink); border: 1px solid var(--warning); padding: 2px 8px; border-radius: 9999px; font-size: 11px; margin-left: 6px;">🧪 Simulation Test Run</span>`
+        : `${selectedWeek}`;
+
+      // Draw Group Cards
+      const outputGrid = document.getElementById('assigned-groups-output');
+      outputGrid.innerHTML = `
+        <!-- Group 1 -->
+        <div class="group-card">
+          <div class="group-header">Group 1</div>
+          <div class="assignment-row">
+            <span class="role-label">Main Group Lead</span>
+            <span class="assigned-name">${assigned['g1_lead'].name}</span>
+            <span class="assigned-meta">Count: ${assigned['g1_lead'].count}</span>
+          </div>
+          <div class="assignment-row" style="margin-top: 8px;">
+            <span class="role-label">Second</span>
+            <span class="assigned-name" style="color: var(--ink); font-weight: 600;">${assigned['g1_second'].name}</span>
+            <span class="assigned-meta">Count: ${assigned['g1_second'].count}</span>
+          </div>
+        </div>
+
+        <!-- Group 2 -->
+        <div class="group-card">
+          <div class="group-header">Group 2</div>
+          <div class="assignment-row">
+            <span class="role-label">Group Lead</span>
+            <span class="assigned-name">${assigned['g2_lead'].name}</span>
+            <span class="assigned-meta">Count: ${assigned['g2_lead'].count}</span>
+          </div>
+          <div class="assignment-row" style="margin-top: 8px;">
+            <span class="role-label">Second</span>
+            <span class="assigned-name" style="color: var(--ink); font-weight: 600;">${assigned['g2_second'].name}</span>
+            <span class="assigned-meta">Count: ${assigned['g2_second'].count}</span>
+          </div>
+        </div>
+
+        <!-- Group 3 -->
+        <div class="group-card">
+          <div class="group-header">Group 3</div>
+          <div class="assignment-row">
+            <span class="role-label">Group Lead</span>
+            <span class="assigned-name">${assigned['g3_lead'].name}</span>
+            <span class="assigned-meta">Count: ${assigned['g3_lead'].count}</span>
+          </div>
+          <div class="assignment-row" style="margin-top: 8px;">
+            <span class="role-label">Second</span>
+            <span class="assigned-name" style="color: var(--ink); font-weight: 600;">${assigned['g3_second'].name}</span>
+            <span class="assigned-meta">Count: ${assigned['g3_second'].count}</span>
+          </div>
+        </div>
+      `;
+
+      // Draw commit section based on isTest
+      const commitArea = document.getElementById('commit-section-wrapper');
+      if (isTest) {
+        commitArea.innerHTML = `
+          <div style="font-size: 12px; color: var(--warning-ink); background-color: var(--warning-bg); border: 1px solid var(--warning); padding: 10px; border-radius: 8px; width: 100%; text-align: center;">
+            ⚠️ This is a <strong>Simulation Test Run</strong>. No database updates are enabled. Run with "Generate & Commit" to enable saving.
+          </div>
+        `;
+      } else {
+        commitArea.innerHTML = `
+          <div style="font-size: 12px; color: var(--muted); max-width: 320px;">
+            Committed assignments will add to their historical completed counts, updating the occurrences queue for the next target week.
+          </div>
+          <button class="btn btn-success" onclick="commitAssignments()">
+            💾 Commit & Save Progress
+          </button>
+        `;
+      }
+
+      // Fill Decision Analysis
+      const decisionBody = document.getElementById('decision-table-body');
+      decisionBody.innerHTML = '';
+
+      const keysToLog = ['g1_lead', 'g1_second', 'g2_lead', 'g2_second', 'g3_lead', 'g3_second'];
+      keysToLog.forEach(key => {
+        const item = assigned[key];
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td style="font-weight: 600;">${item.roleName}</td>
+          <td style="color: var(--brand); font-weight: bold;">${item.name}</td>
+          <td><span class="badge-number ${getPriorityClass(item.count)}">${item.count}</span></td>
+          <td style="color: var(--muted); font-size: 12px;">${item.rule}</td>
+        `;
+        decisionBody.appendChild(row);
+      });
+    }
+
+    // Commits the proposed assignment, updating occurrences database permanently
+    function commitAssignments() {
+      if (!currentDraftAssignments) return;
+      const selectedWeek = document.getElementById('week-select').value;
+
+      // Prevent committing the exact same date twice in history
+      if (assignmentHistory.some(h => h.week === selectedWeek)) {
+        if (!confirm(`An assignment history for the week ${selectedWeek} already exists. Do you wish to proceed and save another log for this week?`)) {
+          return;
+        }
+      }
+
+      // 1. Update Snapshot occurrences scores
+      const keys = ['g1_lead', 'g1_second', 'g2_lead', 'g2_second', 'g3_lead', 'g3_second'];
+      keys.forEach(key => {
+        const record = currentDraftAssignments[key];
+        if (snapshotData[record.name]) {
+          snapshotData[record.name][record.roleType] = (snapshotData[record.name][record.roleType] || 0) + 1;
+        }
+      });
+
+      // 2. Log in history
+      assignmentHistory.push({
+        week: selectedWeek,
+        g1_lead: currentDraftAssignments['g1_lead'].name,
+        g1_second: currentDraftAssignments['g1_second'].name,
+        g2_lead: currentDraftAssignments['g2_lead'].name,
+        g2_second: currentDraftAssignments['g2_second'].name,
+        g3_lead: currentDraftAssignments['g3_lead'].name,
+        g3_second: currentDraftAssignments['g3_second'].name,
+        timestamp: new Date().toLocaleString()
+      });
+
+      // 3. Save state & refresh views
+      saveState();
+      renderSnapshotTable();
+      renderStandings();
+      renderHistoryTable();
+
+      alert(`Success! Generated roles for ${selectedWeek} have been committed. Occurrences have auto-updated, and state has saved for the next turn.`);
+      resetCurrentDraft();
+    }
+
+    function renderHistoryTable() {
+      const wrapper = document.getElementById('history-wrapper');
+      const emptyMsg = document.getElementById('empty-history');
+      const tbody = document.getElementById('history-table-body');
+      
+      if (assignmentHistory.length === 0) {
+        wrapper.classList.add('hidden');
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      emptyMsg.classList.add('hidden');
+      tbody.innerHTML = '';
+
+      // Order history latest week first
+      [...assignmentHistory].reverse().forEach(h => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td style="font-weight: 700;">${h.week}</td>
+          <td style="color: var(--brand); font-weight: 600;">${h.g1_lead}</td>
+          <td>${h.g1_second}</td>
+          <td style="color: var(--brand); font-weight: 600;">${h.g2_lead}</td>
+          <td>${h.g2_second}</td>
+          <td style="color: var(--brand); font-weight: 600;">${h.g3_lead}</td>
+          <td>${h.g3_second}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function resetCurrentDraft() {
+      currentDraftAssignments = null;
+      document.getElementById('empty-state-results').classList.remove('hidden');
+      document.getElementById('filled-state-results').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
