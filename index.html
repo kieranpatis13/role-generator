@@ -486,7 +486,10 @@
           </div>
 
           <div class="form-group" style="margin-bottom: 16px;">
-            <label>Exclude Facilitators (Leave / Absences)</label>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label style="margin-bottom: 0;">Exclude Facilitators (Leave / Absences)</label>
+              <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="resetChecklists()">🔄 Reset Roles</button>
+            </div>
             <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">
               Deselect anyone currently away, or customize their permitted roles (e.g. uncheck "Main Lead" if they only want to be Second).
             </div>
@@ -967,6 +970,30 @@
         row.appendChild(roleLine);
         list.appendChild(row);
       });
+    }
+
+    // Reset Checklist Toggles
+    function resetChecklists() {
+      // Set all availability checkboxes to true (Available)
+      document.querySelectorAll('.facilitator-active-checkbox').forEach(cb => {
+        cb.checked = true;
+        // Trigger its change event styling manually
+        const row = cb.closest('div').parentElement;
+        if (row) {
+          row.style.opacity = '1';
+        }
+      });
+
+      // Set all allowed role checkboxes to true
+      facilitators.forEach(name => {
+        document.querySelectorAll(`.role-allow-checkbox-${name}`).forEach(chk => {
+          chk.checked = true;
+          chk.disabled = false;
+        });
+      });
+
+      // Refresh standings list dynamically
+      renderStandings();
     }
 
     function switchTab(tabId) {
