@@ -537,13 +537,18 @@
             </div>
           </div>
 
-          <!-- Add Facilitator Section -->
-          <div class="form-group" style="margin-bottom: 16px; border-top: 1px dashed var(--border); padding-top: 12px;">
-            <label for="new-facilitator-name">Add New Facilitator</label>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
             <div style="display: flex; gap: 8px;">
-              <input type="text" id="new-facilitator-name" placeholder="Enter name..." style="padding: 8px 10px;">
-              <button class="btn btn-secondary" style="padding: 8px 14px; border-color: var(--brand); color: var(--brand);" onclick="addNewFacilitator()">➕ Add</button>
+              <button class="btn btn-primary" style="flex: 1.1; font-size: 13px; padding: 10px 8px;" onclick="generateRoles(false)">
+                ⚡ Generate & Commit
+              </button>
+              <button class="btn btn-secondary" style="flex: 0.9; font-size: 13px; padding: 10px 8px; border-color: var(--brand); color: var(--brand);" onclick="generateRoles(true)">
+                🧪 Run Test Only
+              </button>
             </div>
+            <button class="btn btn-secondary" onclick="resetCurrentDraft()">
+              Clear Draft
+            </button>
           </div>
 
           <!-- Manual Overrides Section -->
@@ -592,18 +597,13 @@
             </div>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Add Facilitator Section -->
+          <div class="form-group" style="margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 12px;">
+            <label for="new-facilitator-name">Add New Facilitator</label>
             <div style="display: flex; gap: 8px;">
-              <button class="btn btn-primary" style="flex: 1.1; font-size: 13px; padding: 10px 8px;" onclick="generateRoles(false)">
-                ⚡ Generate & Commit
-              </button>
-              <button class="btn btn-secondary" style="flex: 0.9; font-size: 13px; padding: 10px 8px; border-color: var(--brand); color: var(--brand);" onclick="generateRoles(true)">
-                🧪 Run Test Only
-              </button>
+              <input type="text" id="new-facilitator-name" placeholder="Enter name..." style="padding: 8px 10px;">
+              <button class="btn btn-secondary" style="padding: 8px 14px; border-color: var(--brand); color: var(--brand);" onclick="addNewFacilitator()">➕ Add</button>
             </div>
-            <button class="btn btn-secondary" onclick="resetCurrentDraft()">
-              Clear Draft
-            </button>
           </div>
         </div>
 
