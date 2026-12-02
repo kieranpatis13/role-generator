@@ -510,10 +510,16 @@
             <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">
               Force a specific person into a role this week. The priority queue algorithm will auto-allocate all other roles from the remaining available pool.
             </div>
-            <div style="display: grid; grid-template-columns: 1fr; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background-color: #fafbfc;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background-color: #fafbfc;">
               <div>
                 <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 1 - Main Group Lead:</label>
                 <select id="override-g1-lead" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
+                  <option value="">-- Run Fair Algorithm --</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 1 - Second:</label>
+                <select id="override-g1-second" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
                   <option value="">-- Run Fair Algorithm --</option>
                 </select>
               </div>
@@ -524,8 +530,20 @@
                 </select>
               </div>
               <div>
+                <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 2 - Second:</label>
+                <select id="override-g2-second" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
+                  <option value="">-- Run Fair Algorithm --</option>
+                </select>
+              </div>
+              <div>
                 <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 3 - Group Lead:</label>
                 <select id="override-g3-lead" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
+                  <option value="">-- Run Fair Algorithm --</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 3 - Second:</label>
+                <select id="override-g3-second" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
                   <option value="">-- Run Fair Algorithm --</option>
                 </select>
               </div>
@@ -1213,11 +1231,11 @@
       // Group 3: Group Lead, Second
       const allocationRoles = [
         { key: 'g1_lead', name: 'Group 1 - Main Group Lead', roleType: 'Main Group Lead', overrideId: 'override-g1-lead' },
-        { key: 'g1_second', name: 'Group 1 - Second', roleType: 'Second', overrideId: '' },
+        { key: 'g1_second', name: 'Group 1 - Second', roleType: 'Second', overrideId: 'override-g1-second' },
         { key: 'g2_lead', name: 'Group 2 - Group Lead', roleType: 'Group Lead', overrideId: 'override-g2-lead' },
-        { key: 'g2_second', name: 'Group 2 - Second', roleType: 'Second', overrideId: '' },
+        { key: 'g2_second', name: 'Group 2 - Second', roleType: 'Second', overrideId: 'override-g2-second' },
         { key: 'g3_lead', name: 'Group 3 - Group Lead', roleType: 'Group Lead', overrideId: 'override-g3-lead' },
-        { key: 'g3_second', name: 'Group 3 - Second', roleType: 'Second', overrideId: '' }
+        { key: 'g3_second', name: 'Group 3 - Second', roleType: 'Second', overrideId: 'override-g3-second' }
       ];
 
       const assigned = {};
@@ -1308,7 +1326,15 @@
         ? `${selectedWeek} <span style="background-color: var(--warning-bg); color: var(--warning-ink); border: 1px solid var(--warning); padding: 2px 8px; border-radius: 9999px; font-size: 11px; margin-left: 6px;">🧪 Simulation Test Run</span>`
         : `${selectedWeek}`;
 
-      // Draw Group Cards
+      // Helper function to build select options for last-minute adjustments
+      const buildSelectOptions = (selectedName) => {
+        return [...facilitators].sort().map(name => {
+          const selectedAttr = name === selectedName ? 'selected' : '';
+          return `<option value="${name}" ${selectedAttr}>${name}</option>`;
+        }).join('');
+      };
+
+      // Draw Group Cards with last-minute editable drop-downs!
       const outputGrid = document.getElementById('assigned-groups-output');
       outputGrid.innerHTML = `
         <!-- Group 1 -->
@@ -1316,13 +1342,17 @@
           <div class="group-header">Group 1</div>
           <div class="assignment-row">
             <span class="role-label">Main Group Lead</span>
-            <span class="assigned-name">${assigned['g1_lead'].name}</span>
-            <span class="assigned-meta">Count: ${assigned['g1_lead'].count}</span>
+            <select id="assigned-select-g1_lead" onchange="updateDraftName('g1_lead', this.value)" style="font-family: inherit; font-weight: 700; color: var(--brand); font-size: 15px; border: 1px solid var(--border); padding: 4px 6px; border-radius: 6px; margin-top: 4px; width: 100%;">
+              ${buildSelectOptions(assigned['g1_lead'].name)}
+            </select>
+            <span class="assigned-meta" id="meta-g1_lead">Count: ${assigned['g1_lead'].count}</span>
           </div>
-          <div class="assignment-row" style="margin-top: 8px;">
+          <div class="assignment-row" style="margin-top: 10px;">
             <span class="role-label">Second</span>
-            <span class="assigned-name" style="color: var(--ink); font-weight: 600;">${assigned['g1_second'].name}</span>
-            <span class="assigned-meta">Count: ${assigned['g1_second'].count}</span>
+            <select id="assigned-select-g1_second" onchange="updateDraftName('g1_second', this.value)" style="font-family: inherit; font-weight: 600; color: var(--ink); font-size: 14px; border: 1px solid var(--border); padding: 4px 6px; border-radius: 6px; margin-top: 4px; width: 100%;">
+              ${buildSelectOptions(assigned['g1_second'].name)}
+            </select>
+            <span class="assigned-meta" id="meta-g1_second">Count: ${assigned['g1_second'].count}</span>
           </div>
         </div>
 
@@ -1331,13 +1361,17 @@
           <div class="group-header">Group 2</div>
           <div class="assignment-row">
             <span class="role-label">Group Lead</span>
-            <span class="assigned-name">${assigned['g2_lead'].name}</span>
-            <span class="assigned-meta">Count: ${assigned['g2_lead'].count}</span>
+            <select id="assigned-select-g2_lead" onchange="updateDraftName('g2_lead', this.value)" style="font-family: inherit; font-weight: 700; color: var(--brand); font-size: 15px; border: 1px solid var(--border); padding: 4px 6px; border-radius: 6px; margin-top: 4px; width: 100%;">
+              ${buildSelectOptions(assigned['g2_lead'].name)}
+            </select>
+            <span class="assigned-meta" id="meta-g2_lead">Count: ${assigned['g2_lead'].count}</span>
           </div>
-          <div class="assignment-row" style="margin-top: 8px;">
+          <div class="assignment-row" style="margin-top: 10px;">
             <span class="role-label">Second</span>
-            <span class="assigned-name" style="color: var(--ink); font-weight: 600;">${assigned['g2_second'].name}</span>
-            <span class="assigned-meta">Count: ${assigned['g2_second'].count}</span>
+            <select id="assigned-select-g2_second" onchange="updateDraftName('g2_second', this.value)" style="font-family: inherit; font-weight: 600; color: var(--ink); font-size: 14px; border: 1px solid var(--border); padding: 4px 6px; border-radius: 6px; margin-top: 4px; width: 100%;">
+              ${buildSelectOptions(assigned['g2_second'].name)}
+            </select>
+            <span class="assigned-meta" id="meta-g2_second">Count: ${assigned['g2_second'].count}</span>
           </div>
         </div>
 
@@ -1346,13 +1380,18 @@
           <div class="group-header">Group 3</div>
           <div class="assignment-row">
             <span class="role-label">Group Lead</span>
-            <span class="assigned-name">${assigned['g3_lead'].name}</span>
-            <span class="assigned-meta">Count: ${assigned['g3_lead'].count}</span>
+            <span style="font-size: 11px; color: var(--muted); margin-left: 4px;">(Editable)</span>
+            <select id="assigned-select-g3_lead" onchange="updateDraftName('g3_lead', this.value)" style="font-family: inherit; font-weight: 700; color: var(--brand); font-size: 15px; border: 1px solid var(--border); padding: 4px 6px; border-radius: 6px; margin-top: 4px; width: 100%;">
+              ${buildSelectOptions(assigned['g3_lead'].name)}
+            </select>
+            <span class="assigned-meta" id="meta-g3_lead">Count: ${assigned['g3_lead'].count}</span>
           </div>
-          <div class="assignment-row" style="margin-top: 8px;">
+          <div class="assignment-row" style="margin-top: 10px;">
             <span class="role-label">Second</span>
-            <span class="assigned-name" style="color: var(--ink); font-weight: 600;">${assigned['g3_second'].name}</span>
-            <span class="assigned-meta">Count: ${assigned['g3_second'].count}</span>
+            <select id="assigned-select-g3_second" onchange="updateDraftName('g3_second', this.value)" style="font-family: inherit; font-weight: 600; color: var(--ink); font-size: 14px; border: 1px solid var(--border); padding: 4px 6px; border-radius: 6px; margin-top: 4px; width: 100%;">
+              ${buildSelectOptions(assigned['g3_second'].name)}
+            </select>
+            <span class="assigned-meta" id="meta-g3_second">Count: ${assigned['g3_second'].count}</span>
           </div>
         </div>
       `;
@@ -1377,21 +1416,7 @@
       }
 
       // Fill Decision Analysis
-      const decisionBody = document.getElementById('decision-table-body');
-      decisionBody.innerHTML = '';
-
-      const keysToLog = ['g1_lead', 'g1_second', 'g2_lead', 'g2_second', 'g3_lead', 'g3_second'];
-      keysToLog.forEach(key => {
-        const item = assigned[key];
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td style="font-weight: 600;">${item.roleName}</td>
-          <td style="color: var(--brand); font-weight: bold;">${item.name}</td>
-          <td><span class="badge-number ${getPriorityClass(item.count)}">${item.count}</span></td>
-          <td style="color: var(--muted); font-size: 12px;">${item.rule}</td>
-        `;
-        decisionBody.appendChild(row);
-      });
+      renderDecisionLogTable();
     }
 
     // Commits the proposed assignment, updating occurrences database permanently
@@ -1469,7 +1494,7 @@
     }
 
     function populateOverridesDropdowns() {
-      const selectIds = ['override-g1-lead', 'override-g2-lead', 'override-g3-lead'];
+      const selectIds = ['override-g1-lead', 'override-g1-second', 'override-g2-lead', 'override-g2-second', 'override-g3-lead', 'override-g3-second'];
       selectIds.forEach(id => {
         const select = document.getElementById(id);
         if (!select) return;
@@ -1480,6 +1505,44 @@
           opt.textContent = name;
           select.appendChild(opt);
         });
+      });
+    }
+
+    // Last-minute adjustments inside the generated weekly cards on the night
+    function updateDraftName(key, newName) {
+      if (currentDraftAssignments && currentDraftAssignments[key]) {
+        currentDraftAssignments[key].name = newName;
+        // Update their count based on the new facilitator's snapshot count
+        currentDraftAssignments[key].count = snapshotData[newName][currentDraftAssignments[key].roleType] || 0;
+        currentDraftAssignments[key].rule = `✍️ Manually adjusted on-the-night`;
+        
+        // Update the metadata label displayed next to the select field
+        const metaEl = document.getElementById(`meta-${key}`);
+        if (metaEl) {
+          metaEl.textContent = `Count: ${currentDraftAssignments[key].count}`;
+        }
+        
+        // Re-render the Selection Decision Log table instantly
+        renderDecisionLogTable();
+      }
+    }
+
+    function renderDecisionLogTable() {
+      const decisionBody = document.getElementById('decision-table-body');
+      if (!decisionBody || !currentDraftAssignments) return;
+      decisionBody.innerHTML = '';
+
+      const keysToLog = ['g1_lead', 'g1_second', 'g2_lead', 'g2_second', 'g3_lead', 'g3_second'];
+      keysToLog.forEach(key => {
+        const item = currentDraftAssignments[key];
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td style="font-weight: 600;">${item.roleName}</td>
+          <td style="color: var(--brand); font-weight: bold;">${item.name}</td>
+          <td><span class="badge-number ${getPriorityClass(item.count)}">${item.count}</span></td>
+          <td style="color: var(--muted); font-size: 12px;">${item.rule}</td>
+        `;
+        decisionBody.appendChild(row);
       });
     }
 
