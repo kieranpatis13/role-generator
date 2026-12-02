@@ -504,6 +504,34 @@
             </div>
           </div>
 
+          <!-- Manual Overrides Section -->
+          <div class="form-group" style="margin-bottom: 16px; border-top: 1px dashed var(--border); padding-top: 12px;">
+            <label>🌟 Manual Role Overrules (Optional)</label>
+            <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">
+              Force a specific person into a role this week. The priority queue algorithm will auto-allocate all other roles from the remaining available pool.
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background-color: #fafbfc;">
+              <div>
+                <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 1 - Main Group Lead:</label>
+                <select id="override-g1-lead" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
+                  <option value="">-- Run Fair Algorithm --</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 2 - Group Lead:</label>
+                <select id="override-g2-lead" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
+                  <option value="">-- Run Fair Algorithm --</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block;">Force Group 3 - Group Lead:</label>
+                <select id="override-g3-lead" style="padding: 6px 8px; font-size: 12px; height: 32px; width: 100%;">
+                  <option value="">-- Run Fair Algorithm --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <div style="display: flex; gap: 8px;">
               <button class="btn btn-primary" style="flex: 1.1; font-size: 13px; padding: 10px 8px;" onclick="generateRoles(false)">
@@ -770,6 +798,7 @@
       renderSnapshotTable();
       renderStandings();
       renderHistoryTable();
+      populateOverridesDropdowns();
     });
 
     // Save current status to LocalStorage
@@ -1136,6 +1165,7 @@
       populateExclusionList();
       renderSnapshotTable();
       renderStandings();
+      populateOverridesDropdowns();
 
       input.value = '';
       alert(`Success! ${name} has been added to the facilitator pool with 0 occurrences.`);
@@ -1154,6 +1184,7 @@
         populateExclusionList();
         renderSnapshotTable();
         renderStandings();
+        populateOverridesDropdowns();
         resetCurrentDraft();
         alert(`${name} has been successfully removed.`);
       }
@@ -1181,18 +1212,52 @@
       // Group 2: Group Lead, Second
       // Group 3: Group Lead, Second
       const allocationRoles = [
-        { key: 'g1_lead', name: 'Group 1 - Main Group Lead', roleType: 'Main Group Lead' },
-        { key: 'g1_second', name: 'Group 1 - Second', roleType: 'Second' },
-        { key: 'g2_lead', name: 'Group 2 - Group Lead', roleType: 'Group Lead' },
-        { key: 'g2_second', name: 'Group 2 - Second', roleType: 'Second' },
-        { key: 'g3_lead', name: 'Group 3 - Group Lead', roleType: 'Group Lead' },
-        { key: 'g3_second', name: 'Group 3 - Second', roleType: 'Second' }
+        { key: 'g1_lead', name: 'Group 1 - Main Group Lead', roleType: 'Main Group Lead', overrideId: 'override-g1-lead' },
+        { key: 'g1_second', name: 'Group 1 - Second', roleType: 'Second', overrideId: '' },
+        { key: 'g2_lead', name: 'Group 2 - Group Lead', roleType: 'Group Lead', overrideId: 'override-g2-lead' },
+        { key: 'g2_second', name: 'Group 2 - Second', roleType: 'Second', overrideId: '' },
+        { key: 'g3_lead', name: 'Group 3 - Group Lead', roleType: 'Group Lead', overrideId: 'override-g3-lead' },
+        { key: 'g3_second', name: 'Group 3 - Second', roleType: 'Second', overrideId: '' }
       ];
 
       const assigned = {};
       const pool = [...activeFacilitators];
 
+      // 1. Process explicit manual overrides first!
       allocationRoles.forEach(item => {
+        if (!item.overrideId) return;
+        const select = document.getElementById(item.overrideId);
+        const forcedName = select ? select.value : "";
+        if (forcedName) {
+          if (!activeFacilitators.includes(forcedName)) {
+            alert(`Warning: Forced facilitator ${forcedName} is marked as unavailable/absent this week! Overrule has been canceled.`);
+            return;
+          }
+          if (!pool.includes(forcedName)) {
+            alert(`Error: Facilitator ${forcedName} is double-booked by multiple manual overrides! Please check your settings.`);
+            throw new Error("Double booking override conflict");
+          }
+
+          assigned[item.key] = {
+            name: forcedName,
+            roleName: item.name,
+            roleType: item.roleType,
+            count: snapshotData[forcedName][item.roleType],
+            rule: `⭐ Forced Manual Overrule (Skipped Priority Queue)`
+          };
+
+          // Remove the selected candidate from the pool so they cannot be double-booked
+          const index = pool.indexOf(forcedName);
+          if (index > -1) {
+            pool.splice(index, 1);
+          }
+        }
+      });
+
+      // 2. Process remaining roles using the priority queue algorithm!
+      allocationRoles.forEach(item => {
+        if (assigned[item.key]) return;
+
         // Filter pool members who allow this specific roleType this week
         const eligiblePool = pool.filter(name => {
           const chk = document.querySelector(`.role-allow-checkbox-${name}[data-role="${item.roleType}"]`);
@@ -1400,6 +1465,21 @@
           <td>${h.g3_second}</td>
         `;
         tbody.appendChild(row);
+      });
+    }
+
+    function populateOverridesDropdowns() {
+      const selectIds = ['override-g1-lead', 'override-g2-lead', 'override-g3-lead'];
+      selectIds.forEach(id => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        select.innerHTML = '<option value="">-- Run Fair Algorithm --</option>';
+        [...facilitators].sort().forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          select.appendChild(opt);
+        });
       });
     }
 
